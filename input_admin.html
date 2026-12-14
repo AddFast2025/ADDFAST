@@ -1,68 +1,230 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <title>Input Admin</title>
-  <style>
-    body {
-      font-family: Arial;
-      padding: 20px;
-      background: #f5f5f5;
-      text-align: center;
-    }
-    input {
-      padding: 10px;
-      font-size: 16px;
-      width: 250px;
-      margin: 5px;
-    }
-    button {
-      padding: 10px 20px;
-      font-size: 16px;
-      margin-top: 10px;
-      cursor: pointer;
-    }
-    .box {
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      display: inline-block;
-    }
-    .notif {
-      margin-top: 10px;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input Admin</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  background: #f1f5f9;
+  margin: 0;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+h2 {
+  text-align: center;
+  color: #1e3a8a;
+}
+
+.box {
+  background: white;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px #00000012;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+  margin: 6px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+}
+
+button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: white;
+  width: 100%;
+}
+
+.btn-danger {
+  background: #dc2626;
+  color: white;
+}
+
+.notif {
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 550px;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  font-size: 14px;
+}
+
+th {
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.empty {
+  text-align: center;
+  color: #64748b;
+  padding: 25px;
+}
+
+#areaAdmin {
+  display: none;
+}
+
+.header-list {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media(max-width:500px) {
+  body {
+    padding: 10px;
+  }
+
+  .box {
+    padding: 15px;
+  }
+}
+</style>
 </head>
+
 <body>
 
-<h2>Input Admin</h2>
+<div class="container">
 
-<div class="box">
+<h2>INPUT ADMIN</h2>
 
-  <!-- LOGIN -->
-  <input type="email" id="email" placeholder="Email"><br>
-  <input type="password" id="password" placeholder="Password"><br>
-  <button onclick="login()">Login</button>
+<!-- LOGIN -->
+<div class="box" id="areaLogin">
 
-  <p id="statusLogin"></p>
+  <h3>Login Admin</h3>
 
-  <hr>
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
 
-  <!-- INPUT ADMIN -->
-  <input type="text" id="namaAdmin" placeholder="Nama Admin"><br>
-  <input type="text" id="kodeAdmin" placeholder="Kode Admin"><br>
+  <button class="btn-primary" onclick="login()">Login</button>
 
-  <button onclick="simpan()">Simpan</button>
+  <p id="statusLogin" class="notif"></p>
 
-  <p id="notif" class="notif"></p>
+</div>
+
+<!-- AREA ADMIN -->
+<div id="areaAdmin">
+
+  <!-- FORM INPUT -->
+  <div class="box">
+
+    <div class="header-list">
+      <h3>Input Data Admin </h3>
+admin@sekolah.id 1####2
+      <button class="btn-danger" onclick="logout()">Logout</button>
+    </div>
+
+    <input type="text" id="namaAdmin" placeholder="Nama Admin">
+    <input type="text" id="kodeAdmin" placeholder="Kode Admin">
+
+    <button class="btn-primary" onclick="simpan()" id="btnSimpan">
+      Simpan Admin
+    </button>
+
+    <p id="notif" class="notif"></p>
+
+  </div>
+
+  <!-- LIST DATA -->
+  <div class="box">
+
+    <div class="header-list">
+      <h3>Daftar Admin</h3>
+      <button onclick="muatData()">↻ Refresh</button>
+    </div>
+
+    <p id="jumlahAdmin">Jumlah Admin: 0</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Admin</th>
+            <th>Kode Admin</th>
+            <th>Tanggal Input</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody id="listAdmin">
+          <tr>
+            <td colspan="5" class="empty">Memuat data...</td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+  </div>
+
+</div>
 
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  deleteDoc,
+  doc,
+  query,
+  orderBy
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCpCCveqb2wqm8ju6vuKAHrWQBKiPEelp0",
@@ -75,48 +237,238 @@ const db = getFirestore(app);
 const auth = getAuth(app);
 
 // LOGIN
-window.login = async function () {
+window.login = async function() {
+
+  const emailValue = document.getElementById("email").value;
+  const passwordValue = document.getElementById("password").value;
+
   try {
-    await signInWithEmailAndPassword(auth, email.value, password.value);
-    statusLogin.innerText = "✅ Login berhasil";
-  } catch (e) {
-    statusLogin.innerText = "❌ " + e.message;
+
+    await signInWithEmailAndPassword(
+      auth,
+      emailValue,
+      passwordValue
+    );
+
+    document.getElementById("statusLogin").innerText =
+      "Login berhasil!";
+
+  } catch(e) {
+
+    document.getElementById("statusLogin").innerText =
+      "Login gagal: " + e.message;
+
   }
 };
 
-// SIMPAN ADMIN
-window.simpan = async function () {
+// STATUS LOGIN
+onAuthStateChanged(auth, (user) => {
 
-  if (!auth.currentUser) {
-    alert("Login dulu!");
+  if(user) {
+
+    document.getElementById("areaLogin").style.display = "none";
+    document.getElementById("areaAdmin").style.display = "block";
+
+    muatData();
+
+  } else {
+
+    document.getElementById("areaLogin").style.display = "block";
+    document.getElementById("areaAdmin").style.display = "none";
+
+  }
+
+});
+
+// LOGOUT
+window.logout = async function() {
+  await signOut(auth);
+};
+
+// SIMPAN ADMIN
+window.simpan = async function() {
+
+  if(!auth.currentUser) {
+    alert("Silakan login terlebih dahulu!");
     return;
   }
 
-  const nama = document.getElementById("namaAdmin").value;
-  const kode = document.getElementById("kodeAdmin").value.toUpperCase();
+  const nama = document.getElementById("namaAdmin").value.trim();
+  const kode = document.getElementById("kodeAdmin").value.trim().toUpperCase();
 
-  if (!nama || !kode) {
+  if(!nama || !kode) {
     alert("Semua field harus diisi!");
     return;
   }
 
+  const btn = document.getElementById("btnSimpan");
+  btn.disabled = true;
+  btn.innerText = "Menyimpan...";
+
   try {
+
     await addDoc(collection(db, "admin"), {
       nama: nama,
       kode: kode,
       createdAt: new Date()
     });
 
-    notif.innerText = "✅ Admin berhasil disimpan!";
+    document.getElementById("notif").innerText =
+      "✅ Admin berhasil disimpan!";
 
-    // reset
     document.getElementById("namaAdmin").value = "";
     document.getElementById("kodeAdmin").value = "";
 
-  } catch (error) {
-    notif.innerText = "❌ Error: " + error.message;
+    await muatData();
+
+  } catch(error) {
+
+    document.getElementById("notif").innerText =
+      "❌ " + error.message;
+
+  } finally {
+
+    btn.disabled = false;
+    btn.innerText = "Simpan Admin";
+
   }
+
 };
+
+// MUAT DATA ADMIN
+window.muatData = async function() {
+
+  const tbody = document.getElementById("listAdmin");
+
+  tbody.innerHTML = `
+    <tr>
+      <td colspan="5" class="empty">Memuat data...</td>
+    </tr>
+  `;
+
+  try {
+
+    const q = query(
+      collection(db, "admin"),
+      orderBy("createdAt", "desc")
+    );
+
+    const snapshot = await getDocs(q);
+
+    document.getElementById("jumlahAdmin").innerText =
+      "Jumlah Admin: " + snapshot.size;
+
+    if(snapshot.empty) {
+
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" class="empty">
+            Belum ada data admin.
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+    tbody.innerHTML = "";
+
+    let no = 1;
+
+    snapshot.forEach((item) => {
+
+      const data = item.data();
+
+      let tanggal = "-";
+
+      if(data.createdAt) {
+        const date = data.createdAt.toDate
+          ? data.createdAt.toDate()
+          : new Date(data.createdAt);
+
+        tanggal = date.toLocaleDateString("id-ID");
+      }
+
+      const tr = document.createElement("tr");
+
+      const tdNo = document.createElement("td");
+      tdNo.textContent = no++;
+
+      const tdNama = document.createElement("td");
+      tdNama.textContent = data.nama || "-";
+
+      const tdKode = document.createElement("td");
+      tdKode.textContent = data.kode || "-";
+
+      const tdTanggal = document.createElement("td");
+      tdTanggal.textContent = tanggal;
+
+      const tdAksi = document.createElement("td");
+
+      const btn = document.createElement("button");
+      btn.className = "btn-danger";
+      btn.textContent = "Hapus";
+
+      btn.onclick = () => hapusAdmin(item.id);
+
+      tdAksi.appendChild(btn);
+
+      tr.append(
+        tdNo,
+        tdNama,
+        tdKode,
+        tdTanggal,
+        tdAksi
+      );
+
+      tbody.appendChild(tr);
+
+    });
+
+  } catch(error) {
+
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="empty">
+          Gagal mengambil data: ${error.message}
+        </td>
+      </tr>
+    `;
+
+  }
+
+};
+
+// HAPUS ADMIN
+window.hapusAdmin = async function(id) {
+
+  if(!auth.currentUser) {
+    alert("Silakan login kembali!");
+    return;
+  }
+
+  const yakin = confirm(
+    "Yakin ingin menghapus data admin ini?"
+  );
+
+  if(!yakin) return;
+
+  try {
+
+    await deleteDoc(doc(db, "admin", id));
+
+    alert("Data admin berhasil dihapus!");
+
+    await muatData();
+
+  } catch(error) {
+
+    alert("Gagal menghapus: " + error.message);
+
+  }
+
+};
+
 </script>
 
 </body>
